@@ -1,9 +1,7 @@
 const mongoose = require('mongoose');
 
 const productSchema = new mongoose.Schema({
-  image: {
-    type: String,
-  },
+  image: Buffer,
   name: String,
   price: Number,
   discont: {
@@ -11,10 +9,7 @@ const productSchema = new mongoose.Schema({
     default: 0,
   },
   bgcolor: String,
-  panelcolor: {
-    type: String,
-    default: [],
-  },
+  panelcolor: String,
   textcolor: String,
 });
 

@@ -5,14 +5,23 @@ const connectDB = require('./config/mongoose-connection');
 const usersRouter = require('./routes/usersRouter');
 const ownersRouter = require('./routes/ownersRouter');
 const productsRouter = require('./routes/productsRouter');
-const homePage = require('./index');
+const homePage = require('./routes/index');
 
 const dbgr = require('debug')("development: mongoose");
 
 const cookieParser = require('cookie-parser');
 const path = require('path');
+const expressSesson = require('express-session');
+const flash = require('connect-flash');
 
-
+app.use(
+  expressSesson({
+    resave: false,
+    saveUninitialized: false,
+    secret: process.env.EXPRESS_SESSION_SECRET,
+  })
+);
+app.use(flash());
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 app.use(cookieParser());

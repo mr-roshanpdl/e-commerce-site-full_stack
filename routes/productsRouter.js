@@ -1,16 +1,26 @@
 const express = require('express');
 const router = express.Router();
-
+const { upload } = require('../config/multer-config')
 const userModel = require('../models/product.model');
+const productModel = require('../models/product.model')
 
-router.get('/', async (req, res) => {
-  const user = await userModel.create({
-    fullname: "harsh",
-    email: "harsh@harsh.com",
-    password: "Harsh@123",
-  })
-
-  res.render('index', {user: user.fullname})
+router.post('/create', upload.single('image'), async (req, res) => {
+  try {
+    const { name, price, discount, bgcolor, panelcolor, textcolor } = req.body;
+  let product = await productModel.create({
+    image: req.file.buffer,
+    name,
+    price,
+    discount,
+    bgcolor,
+    panelcolor,
+    textcolor,
+  });
+  req.flash('success', 'product created successfully.')
+  res.redirect('/owners/admin')
+  } catch (err) {
+    res.send(err.message)
+  }
 });
 
 

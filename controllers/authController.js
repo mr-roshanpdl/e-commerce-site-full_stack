@@ -1,16 +1,14 @@
+
 const bcrypt = require('bcrypt');
-const cookieParser = require('cookie-parser');
 const userModel = require('../models/user.model');
 const { generateToken } = require('../utils/generateToken');
+
 module.exports.registerUser = async (req, res) => {
   try {
     const { fullname, email, password } = req.body;
     let existingUser = await userModel.findOne({email});
     if(existingUser){
-      return res.status(400).json({
-        status: "Failed to create an Account",
-        reason: "User already exists in database"
-      });
+      return req.flash('error', 'user already exist');
     }
 
     let salt = await bcrypt.genSalt(10);
@@ -25,10 +23,36 @@ module.exports.registerUser = async (req, res) => {
         httpOnly: true, // Recommended for security
         secure: process.env.NODE_ENV === 'production'
       });
-      return res.status(201).json({user});
+      return res.redirect('/');
   
   } catch (error) {
     console.log(error.message);
-    return res.status(500).json({ error: "Internal Server Error" })
+    return req.flash('err', 'Internal server error')
   }
+}
+
+module.exports.loginUser = async (req, res) => {
+  try {
+    const {email, password} = req.body;
+
+    let user = await userModel.findOne({email});
+
+    if(!user) return res.send('Email or password incorrect');
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    
+    if(!isMatch){
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+    let token = generateToken(user);
+    res.cookie('token', token);
+    return res.redirect('/shop');
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+}
+
+module.exports.logout = async (req, res) => {
+  res.cookie('token', '');
+  res.redirect('/')  
 }

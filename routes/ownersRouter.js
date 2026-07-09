@@ -21,8 +21,9 @@ if (process.env.NODE_ENV === 'development') {
   });
 }
 
-router.get('/', async (req, res) => {
-  
+router.get('/admin', async (req, res) => {
+  let success = req.flash("success")
+  res.render('createproducts', {success})
 });
 
 
